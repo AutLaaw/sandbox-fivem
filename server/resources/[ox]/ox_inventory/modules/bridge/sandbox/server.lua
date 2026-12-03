@@ -1034,8 +1034,14 @@ exports('RegisterUse', function(name, id, cb)
             if event == 'usedItem' then
                 item.metadata = inventory.usingItem.metadata
                 item.slot = slot
+                -- Player inventories in this fork are keyed by character SID (inventory.id),
+                -- but RegisterUse callbacks expect a server source (TriggerClientEvent,
+                -- FetchCharacterSource, Player(source), ...). Resolve the real source
+                -- so item uses (radio, megaphone, etc.) open for the player who used them,
+                -- not for whoever happens to hold server ID == their SID.
+                local source = (inventory.getSource and inventory:getSource()) or inventory.source or inventory.id
                 for _, call in pairs(itemUseContext[name]) do
-                    call(inventory.id, convertItemSlotOxToOld(item, inventory.owner),
+                    call(source, convertItemSlotOxToOld(item, inventory.owner),
                         convertItemDataOxToOld(ItemList[name]))
                 end
             end
